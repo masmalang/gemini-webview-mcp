@@ -7,7 +7,7 @@ Scope: workspace/gemini-webview-mcp/
 - bridge/: Modular JS bridge (protocol, bridge, index)
 - mcp-server/: GeminiClient, GeminiMcpServer, stdio_transport.js, http_server.js
 - android-app/: Modern Kotlin Android project (Gradle Kotlin DSL, Compose/Material 3, WebView bridge, HTTP client)
-- .github/workflows/android-build.yml: GitHub Actions build & test pipeline
+- .github/workflows/android-build.yml: GitHub Actions build & test pipeline (fixed sdkmanager 'tools' failure)
 - tests/: Node unit tests (bridge, mcp, transports)
 
 ## Checklist
@@ -15,5 +15,5 @@ Scope: workspace/gemini-webview-mcp/
 - [x] Core Bridge.js & GeminiMcpServer
 - [x] Write stdio_transport.js & http_server.js + tests
 - [x] Write modern Kotlin Android project (android-app/)
-- [x] Write GitHub Actions workflow (.github/workflows/android-build.yml)
-- [x] Validate syntax, run tests (exitCode=0), and push to jinwofuruda-cloud
+- [x] Fix GitHub Actions setup-android sdkmanager failure & upload APK artifact
+- [ ] Commit & push fix to origin main

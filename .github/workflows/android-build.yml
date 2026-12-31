@@ -1,10 +1,14 @@
 name: Gemini WebView MCP CI
 
+env:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx3g"
+
 on:
   push:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   node-tests:
@@ -26,6 +30,25 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+          cmdline-tools-version: "16.0"
+      - name: Ensure SDK packages & licenses
+        run: |
+          set -e
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" || true
       - name: Assemble Debug APK
         working-directory: workspace/gemini-webview-mcp/android-app
         run: gradle assembleDebug --stacktrace
+      - name: Upload Debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-webview-mcp-debug-apk
+          path: workspace/gemini-webview-mcp/android-app/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
